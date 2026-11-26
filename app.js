@@ -433,8 +433,20 @@ async function submitEssay() {
   S.sending = false; S.submitted = true;
   if (window.DraftGuard) DraftGuard.clear(); // 저장 성공 → 임시저장 삭제
   $("submitBtn").textContent = "제출 완료";
+  $("fixBtn").hidden = false;
   $("outMsg").textContent = S.preview ? "미리보기라 저장하지 않았어." : "제출했어! 수고했어.";
   renderViews();
+}
+
+/* 2026-11-26 고쳐서 다시 내기(효니 쪽지: 막 찍고 낸 학생이 다시 낼 길이 없었다). 잠금만 풀고 쓴 글·고른 입장·이유는 화면에 그대로.
+ * 다시 제출하면 백엔드가 새 행을 최신 기록으로 본다. «다른 사람들은 이렇게 생각해» 칸은 이미 연 채로 둔다. */
+function unlockForFix() {
+  if (S.sending || !S.submitted) return;
+  S.submitted = false;
+  $("fixBtn").hidden = true;
+  $("submitBtn").disabled = false;
+  $("submitBtn").textContent = "다시 제출";
+  $("outMsg").textContent = "이전으로 돌아가 고친 뒤 «다시 제출»을 눌러 줘. 새로 낸 글이 앞의 것을 대신해.";
 }
 
 async function copyOut() {
@@ -477,6 +489,7 @@ function init() {
   $("s4Next").addEventListener("click", goWrap);
   $("s5Back").addEventListener("click", () => show("s4"));
   $("submitBtn").addEventListener("click", submitEssay);
+  $("fixBtn").addEventListener("click", unlockForFix);
   $("copyBtn").addEventListener("click", copyOut);
   Glossary.start({ terms: GLOSSARY, skip: ["#steps", ".frame-note"] }); // 어려운 낱말 풀이 (glossary.js)
 }
